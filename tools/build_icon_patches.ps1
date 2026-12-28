@@ -4,7 +4,7 @@ $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $sourceRoot = Join-Path $repoRoot "Resources"
 $outputRoot = Join-Path $repoRoot "Build\IconPatches"
 $workRoot = Join-Path $env:RUNNER_TEMP "TenBlue-ResourceHacker"
-$rh = Join-Path $env:RUNNER_TEMP "ResourceHacker\ResourceHacker.exe"
+$rh = $env:RESOURCE_HACKER_EXE
 
 if (-not (Test-Path $rh)) { throw "ResourceHacker.exe was not found at $rh" }
 if (-not (Test-Path $sourceRoot)) { throw "Resources folder was not found." }
