@@ -37,8 +37,9 @@ jobs:
           $log = Join-Path $env:RUNNER_TEMP "RH-SyncCenter-extract.log"
           New-Item $destination -ItemType Directory -Force | Out-Null
           if (-not (Test-Path $source)) { throw "Diagnostic source RES is missing: $source" }
-          & $env:RESOURCE_HACKER_EXE -open $source -save $destination -action extract -mask "ICONGROUP,," -log $log
-          Write-Host "Resource Hacker exit code: $LASTEXITCODE"
+          $arguments = "-open `"$source`" -save `"$destination`" -action extract -mask `"ICONGROUP,,`" -log `"$log`""
+          $process = Start-Process -FilePath $env:RESOURCE_HACKER_EXE -ArgumentList $arguments -Wait -PassThru
+          Write-Host "Resource Hacker exit code: $($process.ExitCode)"
           Write-Host "Extracted files:"
           Get-ChildItem $destination -Recurse -File | Select-Object FullName,Length | Format-Table -AutoSize
           Write-Host "Resource Hacker log:"
