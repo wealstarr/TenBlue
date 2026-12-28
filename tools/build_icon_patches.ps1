@@ -41,7 +41,7 @@ foreach ($res in $resFiles) {
 
     try {
         & $rh -open $res.FullName -save $rcFile -action extract -mask "ICONGROUP,," -log $extractLog
-        if ($LASTEXITCODE -ne 0) { throw "Resource Hacker extraction returned exit code $LASTEXITCODE" }
+        if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Resource Hacker extraction returned exit code $LASTEXITCODE" }
         if (-not (Test-Path $rcFile) -or (Get-Item $rcFile).Length -eq 0) {
             $manifest.Add([pscustomobject]@{
                 SourceRes = $relative; PatchRes = ""; IconGroups = 0; Status = "No ICONGROUP resources exported"
@@ -54,7 +54,7 @@ foreach ($res in $resFiles) {
         Push-Location $workDir
         try {
             & $rh -open $rcFile -save $patchFile -action compile -log $compileLog
-            if ($LASTEXITCODE -ne 0) { throw "Resource Hacker compile returned exit code $LASTEXITCODE" }
+            if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Resource Hacker compile returned exit code $LASTEXITCODE" }
         }
         finally {
             Pop-Location
