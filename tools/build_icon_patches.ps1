@@ -41,8 +41,9 @@ foreach ($res in $resFiles) {
     $compileLog = Join-Path $workDir "compile.log"
 
     try {
-        & $rh -open $res.FullName -save $workDir -action extract -mask "ICONGROUP,," -log $extractLog
-        if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Resource Hacker extraction returned exit code $LASTEXITCODE" }
+        $extractArgs = "-open `"$($res.FullName)`" -save `"$workDir`" -action extract -mask `"ICONGROUP,,`" -log `"$extractLog`""
+        $extractProcess = Start-Process -FilePath $rh -ArgumentList $extractArgs -Wait -PassThru
+        if ($extractProcess.ExitCode -ne 0) { throw "Resource Hacker extraction returned exit code $($extractProcess.ExitCode)" }
         if (-not (Test-Path $rcFile) -or (Get-Item $rcFile).Length -eq 0) {
             $manifest.Add([pscustomobject]@{
                 SourceRes = $relative; PatchRes = ""; IconGroups = 0; Status = "No ICONGROUP resources exported"
@@ -53,8 +54,9 @@ foreach ($res in $resFiles) {
         # Keep the RC and referenced ICO files together while compiling the icon-only RES.
         Push-Location $workDir
         try {
-            & $rh -open $rcFile -save $patchFile -action compile -log $compileLog
-            if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Resource Hacker compile returned exit code $LASTEXITCODE" }
+            $compileArgs = "-open `"$rcFile`" -save `"$patchFile`" -action compile -log `"$compileLog`""
+            $compileProcess = Start-Process -FilePath $rh -ArgumentList $compileArgs -Wait -PassThru
+            if ($compileProcess.ExitCode -ne 0) { throw "Resource Hacker compile returned exit code $($compileProcess.ExitCode)" }
         }
         finally {
             Pop-Location
