@@ -51,7 +51,6 @@ foreach ($res in $resFiles) {
 
         # Resource Hacker's decompiled RC keeps the original group identifiers.
         # Its referenced ICO payloads stay beside the RC during compilation.
-        Copy-Item (Join-Path $workDir "*") $patchDir -Recurse -Force
         Push-Location $workDir
         try {
             & $rh -open $rcFile -save $patchFile -action compile -log $compileLog
