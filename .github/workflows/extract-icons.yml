@@ -29,10 +29,7 @@ jobs:
       - name: Build icon-only RES patch files
         shell: pwsh
         run: |
-          $env:RESOURCE_HACKER_EXE = $env:RESOURCE_HACKER_EXE
-          $rh = Get-ChildItem (Join-Path $env:RUNNER_TEMP "ResourceHacker") -Recurse -Filter "ResourceHacker.exe" | Select-Object -First 1
-          if (-not $rh) { throw "ResourceHacker.exe is missing." }
-          $env:RUNNER_TEMP = $env:RUNNER_TEMP
+          if (-not $env:RESOURCE_HACKER_EXE) { throw "Resource Hacker path was not exported." }
           & .\tools\build_icon_patches.ps1
 
       - name: Commit generated RES patches
