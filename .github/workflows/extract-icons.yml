@@ -1,4 +1,4 @@
-name: Extract Windows icon resources
+name: TenBlue - Build icon patch RES files
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: write
 
 jobs:
-  extract:
+  build-icon-patches:
     runs-on: windows-latest
     steps:
       - name: Check out extraction branch
@@ -15,23 +15,35 @@ jobs:
         with:
           ref: extraction
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
+      - name: Download Resource Hacker
+        shell: pwsh
+        run: |
+          $download = Join-Path $env:RUNNER_TEMP "resource_hacker.zip"
+          $destination = Join-Path $env:RUNNER_TEMP "ResourceHacker"
+          Invoke-WebRequest "https://angusj.com/resourcehacker/resource_hacker.zip" -OutFile $download
+          Expand-Archive -Path $download -DestinationPath $destination -Force
+          $exe = Get-ChildItem $destination -Recurse -Filter "ResourceHacker.exe" | Select-Object -First 1
+          if (-not $exe) { throw "ResourceHacker.exe was not found in the official ZIP." }
+          "RESOURCE_HACKER_EXE=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
-      - name: Extract icon groups from .res files
-        run: python tools/extract_res_icons.py
+      - name: Build icon-only RES patch files
+        shell: pwsh
+        run: |
+          $env:RESOURCE_HACKER_EXE = $env:RESOURCE_HACKER_EXE
+          $rh = Get-ChildItem (Join-Path $env:RUNNER_TEMP "ResourceHacker") -Recurse -Filter "ResourceHacker.exe" | Select-Object -First 1
+          if (-not $rh) { throw "ResourceHacker.exe is missing." }
+          $env:RUNNER_TEMP = $env:RUNNER_TEMP
+          & .\tools\build_icon_patches.ps1
 
-      - name: Commit extracted ICO files
+      - name: Commit generated RES patches
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Extracted
+          git add Build/IconPatches
           if (-not (git diff --cached --quiet)) {
-            git commit -m "Extract original icon resources"
+            git commit -m "Build icon-only RES patch files"
             git push origin HEAD:extraction
           } else {
-            Write-Host "No extraction changes to commit."
+            Write-Host "No generated patch changes to commit."
           }
