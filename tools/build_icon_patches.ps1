@@ -34,13 +34,14 @@ foreach ($res in $resFiles) {
         continue
     }
 
-    $rcFile = Join-Path $workDir "$safeStem.icons.rc"
+    # Resource Hacker writes ExtractedResources.rc and its ICO payloads into the save directory.
+    $rcFile = Join-Path $workDir "ExtractedResources.rc"
     $extractLog = Join-Path $workDir "extract.log"
     $patchFile = Join-Path $patchDir "$safeStem.icons.res"
     $compileLog = Join-Path $workDir "compile.log"
 
     try {
-        & $rh -open $res.FullName -save $rcFile -action extract -mask "ICONGROUP,," -log $extractLog
+        & $rh -open $res.FullName -save $workDir -action extract -mask "ICONGROUP,," -log $extractLog
         if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Resource Hacker extraction returned exit code $LASTEXITCODE" }
         if (-not (Test-Path $rcFile) -or (Get-Item $rcFile).Length -eq 0) {
             $manifest.Add([pscustomobject]@{
@@ -49,8 +50,7 @@ foreach ($res in $resFiles) {
             continue
         }
 
-        # Resource Hacker's decompiled RC keeps the original group identifiers.
-        # Its referenced ICO payloads stay beside the RC during compilation.
+        # Keep the RC and referenced ICO files together while compiling the icon-only RES.
         Push-Location $workDir
         try {
             & $rh -open $rcFile -save $patchFile -action compile -log $compileLog
@@ -64,7 +64,7 @@ foreach ($res in $resFiles) {
         }
 
         $rcText = Get-Content $rcFile -Raw
-        $groupCount = ([regex]::Matches($rcText, '(?im)^\s*(?:"[^"]+"|\d+)\s+ICON\s+')).Count
+        $groupCount = ([regex]::Matches($rcText, '(?im)^\s*\S+\s+ICON\s+')).Count
         $manifest.Add([pscustomobject]@{
             SourceRes = $relative
             PatchRes = [IO.Path]::GetRelativePath($repoRoot, $patchFile).Replace('\','/')
