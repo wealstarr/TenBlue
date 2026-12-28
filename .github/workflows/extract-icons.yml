@@ -1,0 +1,37 @@
+name: Extract Windows icon resources
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: windows-latest
+    steps:
+      - name: Check out extraction branch
+        uses: actions/checkout@v4
+        with:
+          ref: extraction
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Extract icon groups from .res files
+        run: python tools/extract_res_icons.py
+
+      - name: Commit extracted ICO files
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Extracted
+          if (-not (git diff --cached --quiet)) {
+            git commit -m "Extract original icon resources"
+            git push origin HEAD:extraction
+          } else {
+            Write-Host "No extraction changes to commit."
+          }
