@@ -2,6 +2,9 @@ name: TenBlue - Build icon patch RES files
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - extraction
 
 permissions:
   contents: write
