@@ -1,13 +1,11 @@
 $ErrorActionPreference = "Stop"
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$sourceRoot = Join-Path $repoRoot "Resources"
 $outputRoot = Join-Path $repoRoot "Build\IconPatches"
 $workRoot = Join-Path $env:RUNNER_TEMP "TenBlue-ResourceHacker"
 $rh = $env:RESOURCE_HACKER_EXE
 
 if (-not (Test-Path $rh)) { throw "ResourceHacker.exe was not found at $rh" }
-if (-not (Test-Path $sourceRoot)) { throw "Resources folder was not found." }
 
 Remove-Item $outputRoot -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item $workRoot -Recurse -Force -ErrorAction SilentlyContinue
@@ -15,10 +13,12 @@ New-Item $outputRoot -ItemType Directory -Force | Out-Null
 New-Item $workRoot -ItemType Directory -Force | Out-Null
 
 $manifest = [System.Collections.Generic.List[object]]::new()
-$resFiles = Get-ChildItem $sourceRoot -Recurse -File -Filter "*.res" | Sort-Object FullName
+$resFiles = Get-ChildItem $repoRoot -Recurse -File -Filter "*.res" |
+    Where-Object { $_.FullName -notlike "$outputRoot*" -and $_.FullName -notmatch '[\\/]\.git[\\/]' } |
+    Sort-Object FullName
 
 foreach ($res in $resFiles) {
-    $relative = [IO.Path]::GetRelativePath($sourceRoot, $res.FullName)
+    $relative = [IO.Path]::GetRelativePath($repoRoot, $res.FullName)
     $relativeDir = Split-Path $relative -Parent
     $stem = [IO.Path]::GetFileNameWithoutExtension($res.Name)
     $safeStem = $stem -replace '[^\w.-]', '_'
