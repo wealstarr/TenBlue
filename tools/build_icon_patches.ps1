@@ -41,7 +41,7 @@ foreach ($res in $resFiles) {
     $compileLog = Join-Path $workDir "compile.log"
 
     try {
-        $extractArgs = "-open `"$($res.FullName)`" -save `"$workDir`" -action extract -mask `"ICONGROUP,,`" -log `"$extractLog`""
+        $extractArgs = "-open `"$($res.FullName)`" -save `"$rcFile`" -action extract -mask `"ICONGROUP,,`" -log `"$extractLog`""
         $extractProcess = Start-Process -FilePath $rh -ArgumentList $extractArgs -Wait -PassThru
         if ($extractProcess.ExitCode -ne 0) { throw "Resource Hacker extraction returned exit code $($extractProcess.ExitCode)" }
         if (-not (Test-Path $rcFile) -or (Get-Item $rcFile).Length -eq 0) {
