@@ -26,11 +26,38 @@ jobs:
           if (-not $exe) { throw "ResourceHacker.exe was not found in the official ZIP." }
           "RESOURCE_HACKER_EXE=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
+      - name: Diagnose extraction from a known RT_GROUP_ICON RES
+        shell: pwsh
+        run: |
+          $source = Join-Path $PWD "Additional files\SyncCenter.dll,2.res"
+          $destination = Join-Path $env:RUNNER_TEMP "RH-SyncCenter-Extract"
+          $log = Join-Path $env:RUNNER_TEMP "RH-SyncCenter-extract.log"
+          New-Item $destination -ItemType Directory -Force | Out-Null
+          if (-not (Test-Path $source)) { throw "Diagnostic source RES is missing: $source" }
+          & $env:RESOURCE_HACKER_EXE -open $source -save $destination -action extract -mask "ICONGROUP,," -log $log
+          Write-Host "Resource Hacker exit code: $LASTEXITCODE"
+          Write-Host "Extracted files:"
+          Get-ChildItem $destination -Recurse -File | Select-Object FullName,Length | Format-Table -AutoSize
+          Write-Host "Resource Hacker log:"
+          if (Test-Path $log) { Get-Content $log } else { Write-Host "No log file was created." }
+
       - name: Build icon-only RES patch files
         shell: pwsh
         run: |
           if (-not $env:RESOURCE_HACKER_EXE) { throw "Resource Hacker path was not exported." }
           & .\tools\build_icon_patches.ps1
+
+      - name: Upload Resource Hacker diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tenblue-resource-hacker-diagnostics
+          path: |
+            ${{ runner.temp }}/RH-SyncCenter-Extract/**
+            ${{ runner.temp }}/RH-SyncCenter-extract.log
+            ${{ runner.temp }}/TenBlue-ResourceHacker/**
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Commit generated RES patches
         shell: pwsh
