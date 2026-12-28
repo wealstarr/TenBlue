@@ -52,8 +52,14 @@ foreach ($res in $resFiles) {
         # Resource Hacker's decompiled RC keeps the original group identifiers.
         # Its referenced ICO payloads stay beside the RC during compilation.
         Copy-Item (Join-Path $workDir "*") $patchDir -Recurse -Force
-        & $rh -open $rcFile -save $patchFile -action compile -log $compileLog
-        if ($LASTEXITCODE -ne 0) { throw "Resource Hacker compile returned exit code $LASTEXITCODE" }
+        Push-Location $workDir
+        try {
+            & $rh -open $rcFile -save $patchFile -action compile -log $compileLog
+            if ($LASTEXITCODE -ne 0) { throw "Resource Hacker compile returned exit code $LASTEXITCODE" }
+        }
+        finally {
+            Pop-Location
+        }
         if (-not (Test-Path $patchFile) -or (Get-Item $patchFile).Length -eq 0) {
             throw "Resource Hacker did not produce a non-empty patch RES."
         }
