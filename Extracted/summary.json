@@ -1,0 +1,37 @@
+{
+  "source_files": 369,
+  "nonempty_source_files": 349,
+  "empty_source_files": 20,
+  "empty_files": [
+    "Additional files/ActionCenter.dll,2.res",
+    "Additional files/Display.dll,2.res",
+    "Additional files/DisplaySwitch.exe,2.res",
+    "Additional files/SensorsCpl.dll,2.res",
+    "Additional files/SndVolSSO.dll,2.res",
+    "Additional files/UserAccountControlSettings.exe,2.res",
+    "Additional files/aclui.dll,2.res",
+    "Additional files/batmeter.dll,3.res",
+    "Additional files/ddores.dll,2.res",
+    "Additional files/devmgr.dll,2.res",
+    "Additional files/joy.cpl,2.res",
+    "Additional files/mmres.dll,2.res",
+    "Additional files/mmsys.cpl,2.res",
+    "Additional files/networkexplorer.dll,2.res",
+    "Additional files/newdev.dll,2.res",
+    "Additional files/pnidui.dll,3.res",
+    "Additional files/sendmail.dll,2.res",
+    "Additional files/setupapi.dll.mui,2.res",
+    "Additional files/themecpl.dll,2.res",
+    "Additional files/wpd_ci.dll,2.res"
+  ],
+  "resource_entries": 22360,
+  "manifest_rows": 22380,
+  "unique_payloads": 6369,
+  "unique_payload_bytes": 37856609,
+  "friendly_files": {
+    "ICO": 711,
+    "BMP": 184,
+    "PNG": 588
+  },
+  "errors": []
+}
